@@ -20,7 +20,7 @@ if(!window.AUTO_STUDIO_URL&&(q.get('studio')==='1'||q.get('view')==='photo'||q.g
 document.documentElement.dir=lang==='en'?'ltr':'rtl'
 const app=$('#auto-reference')
 app.dir=lang==='en'?'ltr':'rtl';app.lang=lang;app.hidden=false;$('#root').hidden=true
-app.innerHTML=`<header class="ar-top"><bdi>22 LOOK STUDIO / AUTO LAB 1.1</bdi><nav><a href="${window.AUTO_STUDIO_URL?window.AUTO_STUDIO_URL+'?lang='+lang:'?studio=1&lang='+lang}">${w.old}</a> <a href="?lang=fa">فا</a> <a href="?lang=en">EN</a> <a href="?lang=ar">ع</a></nav></header><main class="ar-main"><div class="ar-intro"><h1>${w.headline}</h1><p>${w.desc}</p></div><section class="ar-inputs"><label>${w.ref}<input id="ar-ref" type="file" multiple accept="image/jpeg,image/png,image/webp"></label><label>${w.src}<input id="ar-src" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="ar-demo" type="button">${w.demo}</button><button id="ar-reset" hidden type="button">${w.clear}</button></section><div id="ar-mode" class="ar-options"><label for="ar-group"><input id="ar-group" type="checkbox" aria-describedby="ar-mode-hint"> <strong>${w.group}</strong></label><small id="ar-mode-hint">${w.hint}</small><div id="ar-count" aria-live="polite"></div></div><p id="ar-error" role="alert" hidden></p><p id="ar-status" role="status">${w.wait}</p><p id="ar-note">${w.why}</p><div id="ar-picker" hidden><label for="ar-active">${w.pick}</label><select id="ar-active"></select></div><div class="ar-previews"><figure hidden id="ar-vref"><canvas></canvas><figcaption>${w.refPic}</figcaption></figure><figure hidden id="ar-vbefore"><canvas></canvas><figcaption>${w.before}</figcaption></figure><figure hidden id="ar-vafter"><canvas></canvas><figcaption>${w.after}</figcaption></figure></div><section class="ar-export"><h2>${w.files}</h2><p>${w.format}</p><button id="ar-cube" disabled>${w.lut}</button><button id="ar-png" disabled>${w.png}</button></section></main>`
+app.innerHTML=`<header class="ar-top"><bdi>22 LOOK STUDIO / AUTO LAB 1.2</bdi><nav><a href="${window.AUTO_STUDIO_URL?window.AUTO_STUDIO_URL+'?lang='+lang:'?studio=1&lang='+lang}">${w.old}</a> <a href="?lang=fa">فا</a> <a href="?lang=en">EN</a> <a href="?lang=ar">ع</a></nav></header><main class="ar-main"><div class="ar-intro"><h1>${w.headline}</h1><p>${w.desc}</p></div><section class="ar-inputs"><label>${w.ref}<input id="ar-ref" type="file" multiple accept="image/jpeg,image/png,image/webp"></label><label>${w.src}<input id="ar-src" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="ar-demo" type="button">${w.demo}</button><button id="ar-reset" hidden type="button">${w.clear}</button></section><div id="ar-mode" class="ar-options"><label for="ar-group"><input id="ar-group" type="checkbox" aria-describedby="ar-mode-hint"> <strong>${w.group}</strong></label><small id="ar-mode-hint">${w.hint}</small><div id="ar-count" aria-live="polite"></div></div><p id="ar-error" role="alert" hidden></p><p id="ar-status" role="status">${w.wait}</p><p id="ar-note">${w.why}</p><div id="ar-picker" hidden><label for="ar-active">${w.pick}</label><select id="ar-active"></select></div><div class="ar-previews"><figure hidden id="ar-vref"><canvas></canvas><figcaption>${w.refPic}</figcaption></figure><figure hidden id="ar-vbefore"><canvas></canvas><figcaption>${w.before}</figcaption></figure><figure hidden id="ar-vafter"><canvas></canvas><figcaption>${w.after}</figcaption></figure></div><section class="ar-export"><h2>${w.files}</h2><p>${w.format}</p><button id="ar-cube" disabled>${w.lut}</button><button id="ar-png" disabled>${w.png}</button></section></main>`
 const status=$('#ar-status'),note=$('#ar-note'),cubeBtn=$('#ar-cube'),pngBtn=$('#ar-png'),n=33
 let refs=[],looks=[],active=0,src=null,grade=null,table=null,token=0,rt=0,st=0,loading=false
 const group=$('#ar-group'),selector=$('#ar-active'),refInput=$('#ar-ref')
@@ -115,14 +115,22 @@ function describe(inputs){
 function map(r,g,b,p){
  const y=L(r,g,b),c=Math.max(r,g,b)-Math.min(r,g,b),m=4*y*(1-y)
  const hueDeg=hue(r,g,b,Math.max(r,g,b),Math.min(r,g,b))
- // Keep deliberate differences in shadows and highlights; avoid tinting warm complexions.
- const skin=Math.max(0,1-Math.min(Math.abs(hueDeg-.075),1-Math.abs(hueDeg-.075))/.13)
+ // A LUT cannot identify faces; use a continuous skin-like colour envelope.
+ const originalSkin=Math.max(0,1-Math.min(Math.abs(hueDeg-.075),1-Math.abs(hueDeg-.075))/.13)
    *smooth((r-b-.015)/.14)*smooth((y-.09)/.27)*(1-smooth((y-.74)/.23))
+ const hueDelta=Math.abs(hueDeg-.058),hueDist=Math.min(hueDelta,1-hueDelta)
+ const brownHue=1-smooth((hueDist-.050)/.094)
+ const relativeChroma=(r-b)/Math.max(y,.09)
+ const enoughChroma=smooth((r-b-.012)/.059)*smooth((relativeChroma-.045)/.20)
+ const naturalChroma=1-smooth((c-.34)/.23)
+ const lowKey=smooth((y-.045)/.10)*(1-smooth((y-.45)/.20))
+ const lowSkin=.96*brownHue*enoughChroma*naturalChroma*lowKey
+ const skin=Math.max(originalSkin,lowSkin)
  const white=smooth((y-.60)/.38)*(1-smooth(c/.115))
  const shade=(1-smooth((y-.24)/.42))*m,light=smooth((y-.36)/.39)*m
  const y2=clip(y+m*(p.exp*smooth((y-.06)/.43)+p.cont*(y-.5))-p.knee*y**4)
- const k=(1-.87*skin)*(1-.84*white)
- let raw=[r,g,b].map((v,i)=>(v-y)*(1+p.des*(1-.5*skin)) + k*(p.sh[i]*shade+p.hv[i]*light))
+ const neutral=(1-.84*white), ks=(1-.94*skin)*neutral, kh=(1-.87*originalSkin)*neutral
+ let raw=[r,g,b].map((v,i)=>(v-y)*(1+p.des*(1-.5*originalSkin)) + ks*p.sh[i]*shade + kh*p.hv[i]*light)
  let f=1
  for(const x of raw)if(x<0)f=Math.min(f,y2/(-x));else if(x>0)f=Math.min(f,(1-y2)/x)
  return raw.map(v=>clip(y2+v*f))
