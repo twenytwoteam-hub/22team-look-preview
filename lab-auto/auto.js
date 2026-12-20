@@ -15,15 +15,47 @@ const copy={
  en:{headline:'Build looks from your photos',desc:'Add up to 4 images. Look Studio builds the looks automatically.',ref:'1. Add reference photos',group:'Use all photos as one reference',hint:'Leave this off to make one look per photo.',pick:'Choose a look to preview and download',count:n=>n+(n===1?' photo':' photos'),look:n=>'Look '+n,all:'Combined look',limit:'Up to 4 photos. Clear the references to start again.',clear:'Clear references'},
  ar:{headline:'أنشئ لوكات من صورك',desc:'أضف حتى ٤ صور. ينشئ الاستوديو اللوكات تلقائياً.',ref:'١. أضف صوراً مرجعية',group:'استخدم كل الصور كمرجع واحد',hint:'اترك الخيار غير مفعّل لإنشاء لوك مستقل لكل صورة.',pick:'اختر لوكاً للمعاينة والتنزيل',count:n=>n+' صور',look:n=>'اللوك '+n,all:'لوك مشترك',limit:'يمكن إضافة ٤ صور فقط. أزل المراجع للبدء من جديد.',clear:'إزالة المراجع'}
 }
-const q=new URLSearchParams(location.search),lang=['fa','ar','en'].includes(q.get('lang'))?q.get('lang'):'fa',w={...t[lang],...copy[lang]},num=n=>new Intl.NumberFormat(lang).format(n)
+const lex={
+ fa:{title:'برای چی می‌خوای استفاده کنی؟',hint:'اختیاریه. اگه انتخاب نکنی، لوک از خود رفرنس ساخته می‌شه.',names:['خودکار','فشن و پرتره','معماری و املاک','فیلم و شهر','غذا و رستوران'],profiles:['الهام مستقیم از رنگ رفرنس','حفظ بیشتر رنگ پوست و لباس','حفظ سفید، رنگ‌های خنثی و متریال','تضاد بیشتر بین سایه‌های سرد و نورهای گرم','حفظ رنگ‌های گرم و اشباع طبیعی غذا'],pro:'تنظیمات حرفه‌ای (Pro)',strength:'شدت لوک',balance:'تعادل سرد و گرم',cold:'سردتر',warm:'گرم‌تر',protect:'حفاظت بیشتر از رنگ',natural:'طبق کاربرد',skin:'رنگ‌های شبیه پوست',neutral:'سفید و خنثی',original:'رنگ‌های اصلی',reset:'بازنشانی تنظیمات Pro',bold:'نسخهٔ جسورانه‌تر',back:'بازگشت به لوک اصلی',analysis:'تحلیل رنگ رفرنس',sections:'تعداد بخش‌های تحلیل‌شده'},
+ en:{title:'What is this look for?',hint:'Optional. Leave it on Auto to build the look directly from the reference.',names:['Auto','Fashion & Portrait','Architecture & Property','Film & City','Food & Restaurants'],profiles:['Take colour cues directly from the reference','Preserve more skin and clothing colour','Preserve whites, neutrals and material colours','Keep stronger contrast between cool shadows and warm light','Protect warm colours and natural food saturation'],pro:'Pro controls',strength:'Look intensity',balance:'Cool / warm balance',cold:'Cooler',warm:'Warmer',protect:'Extra colour protection',natural:'Use profile default',skin:'Skin-like colours',neutral:'Whites & neutrals',original:'Original colours',reset:'Reset Pro controls',bold:'Try a bolder version',back:'Back to original look',analysis:'Reference colour analysis',sections:'Analysed sections'},
+ ar:{title:'لأي استخدام تريد هذا اللوك؟',hint:'اختياري. اترك الوضع التلقائي لإنشاء اللوك من المرجع مباشرة.',names:['تلقائي','أزياء وبورتريه','عمارة وعقارات','سينما ومدينة','طعام ومطاعم'],profiles:['استلهام الألوان من المرجع مباشرة','الحفاظ أكثر على ألوان البشرة والملابس','الحفاظ على الأبيض والألوان المحايدة والخامات','إبراز التباين بين الظلال الباردة والإضاءة الدافئة','حماية الألوان الدافئة والتشبع الطبيعي للطعام'],pro:'إعدادات احترافية (Pro)',strength:'قوة اللوك',balance:'توازن البرودة والدفء',cold:'أبرد',warm:'أدفأ',protect:'حماية إضافية للألوان',natural:'حسب نوع الاستخدام',skin:'درجات تشبه لون البشرة',neutral:'الأبيض والألوان المحايدة',original:'الألوان الأصلية',reset:'إعادة ضبط الإعدادات',bold:'جرّب نسخة أكثر جرأة',back:'العودة إلى اللوك الأصلي',analysis:'تحليل ألوان المرجع',sections:'عدد الأجزاء المحلّلة'}
+}
+const profileIds=['auto','fashion','architecture','film','food']
+const presets={
+ auto:{s:1,h:1,skin:0,neutral:0,original:0,food:0,tone:1},
+ fashion:{s:.91,h:.95,skin:.44,neutral:.08,original:.22,food:0,tone:.84},
+ architecture:{s:.79,h:.79,skin:0,neutral:.88,original:.53,food:0,tone:.60},
+ film:{s:1.26,h:1.22,skin:.08,neutral:0,original:0,food:0,tone:1.05},
+ food:{s:.82,h:1.00,skin:0,neutral:.16,original:.27,food:.72,tone:.81}
+}
+const q=new URLSearchParams(location.search),lang=['fa','ar','en'].includes(q.get('lang'))?q.get('lang'):'fa',w={...t[lang],...copy[lang]},u=lex[lang],num=n=>new Intl.NumberFormat(lang).format(n)
 if(!window.AUTO_STUDIO_URL&&(q.get('studio')==='1'||q.get('view')==='photo'||q.get('view')==='gallery'))return
 document.documentElement.dir=lang==='en'?'ltr':'rtl'
 const app=$('#auto-reference')
 app.dir=lang==='en'?'ltr':'rtl';app.lang=lang;app.hidden=false;$('#root').hidden=true
-app.innerHTML=`<header class="ar-top"><bdi>22 LOOK STUDIO / AUTO LAB 1.2</bdi><nav><a href="${window.AUTO_STUDIO_URL?window.AUTO_STUDIO_URL+'?lang='+lang:'?studio=1&lang='+lang}">${w.old}</a> <a href="?lang=fa">فا</a> <a href="?lang=en">EN</a> <a href="?lang=ar">ع</a></nav></header><main class="ar-main"><div class="ar-intro"><h1>${w.headline}</h1><p>${w.desc}</p></div><section class="ar-inputs"><label>${w.ref}<input id="ar-ref" type="file" multiple accept="image/jpeg,image/png,image/webp"></label><label>${w.src}<input id="ar-src" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="ar-demo" type="button">${w.demo}</button><button id="ar-reset" hidden type="button">${w.clear}</button></section><div id="ar-mode" class="ar-options"><label for="ar-group"><input id="ar-group" type="checkbox" aria-describedby="ar-mode-hint"> <strong>${w.group}</strong></label><small id="ar-mode-hint">${w.hint}</small><div id="ar-count" aria-live="polite"></div></div><p id="ar-error" role="alert" hidden></p><p id="ar-status" role="status">${w.wait}</p><p id="ar-note">${w.why}</p><div id="ar-picker" hidden><label for="ar-active">${w.pick}</label><select id="ar-active"></select></div><div class="ar-previews"><figure hidden id="ar-vref"><canvas></canvas><figcaption>${w.refPic}</figcaption></figure><figure hidden id="ar-vbefore"><canvas></canvas><figcaption>${w.before}</figcaption></figure><figure hidden id="ar-vafter"><canvas></canvas><figcaption>${w.after}</figcaption></figure></div><section class="ar-export"><h2>${w.files}</h2><p>${w.format}</p><button id="ar-cube" disabled>${w.lut}</button><button id="ar-png" disabled>${w.png}</button></section></main>`
+app.innerHTML=`<header class="ar-top"><bdi>22 LOOK STUDIO / AUTO LAB 1.3</bdi><nav><a href="${window.AUTO_STUDIO_URL?window.AUTO_STUDIO_URL+'?lang='+lang:'?studio=1&lang='+lang}">${w.old}</a> <a href="?lang=fa">فا</a> <a href="?lang=en">EN</a> <a href="?lang=ar">ع</a></nav></header><main class="ar-main"><div class="ar-intro"><h1>${w.headline}</h1><p>${w.desc}</p></div><section class="ar-inputs"><label>${w.ref}<input id="ar-ref" type="file" multiple accept="image/jpeg,image/png,image/webp"></label><label>${w.src}<input id="ar-src" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="ar-demo" type="button">${w.demo}</button><button id="ar-reset" hidden type="button">${w.clear}</button></section><fieldset class="ar-genre"><legend>${u.title}</legend><div class="ar-genres">${profileIds.map((id,i)=>`<label class="ar-choice"><input type="radio" name="ar-genre" value="${id}" ${i?'':'checked'}><span>${u.names[i]}</span></label>`).join('')}</div><small id="ar-genre-hint">${u.hint}</small></fieldset><details id="ar-pro" class="ar-pro"><summary>${u.pro}</summary><div class="ar-pro-controls"><label>${u.strength}<output id="ar-strength-value" for="ar-strength"></output><input id="ar-strength" type="range" min="0" max="140" value="100" step="5"></label><label>${u.balance}<output id="ar-balance-value" for="ar-balance"></output><input id="ar-balance" type="range" min="-30" max="30" value="0" step="5"><span class="ar-ends"><span>${u.cold}</span><span>${u.warm}</span></span></label><label>${u.protect}<select id="ar-protect"><option value="default">${u.natural}</option><option value="skin">${u.skin}</option><option value="neutral">${u.neutral}</option><option value="original">${u.original}</option></select></label><button id="ar-pro-reset" type="button">${u.reset}</button></div><p id="ar-analysis" hidden></p></details><div id="ar-mode" class="ar-options"><label for="ar-group"><input id="ar-group" type="checkbox" aria-describedby="ar-mode-hint"> <strong>${w.group}</strong></label><small id="ar-mode-hint">${w.hint}</small><div id="ar-count" aria-live="polite"></div></div><p id="ar-error" role="alert" hidden></p><p id="ar-status" role="status">${w.wait}</p><p id="ar-note">${w.why}</p><div id="ar-picker" hidden><label for="ar-active">${w.pick}</label><select id="ar-active"></select></div><div class="ar-previews"><figure hidden id="ar-vref"><canvas></canvas><figcaption>${w.refPic}</figcaption></figure><figure hidden id="ar-vbefore"><canvas></canvas><figcaption>${w.before}</figcaption></figure><figure hidden id="ar-vafter"><canvas></canvas><figcaption>${w.after}</figcaption></figure></div><div id="ar-variants" hidden><button id="ar-bold" type="button" aria-pressed="false">${u.bold}</button></div><section class="ar-export"><h2>${w.files}</h2><p>${w.format}</p><button id="ar-cube" disabled>${w.lut}</button><button id="ar-png" disabled>${w.png}</button></section></main>`
 const status=$('#ar-status'),note=$('#ar-note'),cubeBtn=$('#ar-cube'),pngBtn=$('#ar-png'),n=33
 let refs=[],looks=[],active=0,src=null,grade=null,table=null,token=0,rt=0,st=0,loading=false
 const group=$('#ar-group'),selector=$('#ar-active'),refInput=$('#ar-ref')
+const intensity=$('#ar-strength'),balance=$('#ar-balance'),protect=$('#ar-protect'),boldBtn=$('#ar-bold')
+let profile='auto',bold=false
+function refreshControls(){
+ $('#ar-strength-value').textContent=num(Number(intensity.value))+'٪'.replace('٪',lang==='en'?'%':'٪')
+ $('#ar-balance-value').textContent=num(Number(balance.value))
+ boldBtn.textContent=bold?u.back:u.bold
+ boldBtn.setAttribute('aria-pressed',String(bold))
+}
+function adapt(p){
+ const power=Number(intensity.value)/100,shift=Number(balance.value)/100,protecting=protect.value
+ if(profile==='auto'&&power===1&&shift===0&&protecting==='default'&&!bold)return p
+ const v={...presets[profile]}
+ if(protecting!=='default')v[protecting]=Math.max(v[protecting],.90)
+ const extra=bold?1.32:1
+ const limited=clip(power*extra,0,1.66)
+ return {...p,des:p.des*power,exp:p.exp*power*v.tone,cont:p.cont*power*v.tone,knee:p.knee*power*v.tone,
+  sh:p.sh.map(x=>x*limited*v.s*(1-shift)),hv:p.hv.map(x=>x*limited*v.h*(1+shift)),policy:v}
+}
+refreshControls()
 function canvas(x,y){const c=document.createElement('canvas');c.width=x;c.height=y;return c}
 function ctx(c){return c.getContext('2d',{willReadFrequently:true})}
 function data(c){return ctx(c).getImageData(0,0,c.width,c.height)}
@@ -130,7 +162,11 @@ function map(r,g,b,p){
  const shade=(1-smooth((y-.24)/.42))*m,light=smooth((y-.36)/.39)*m
  const y2=clip(y+m*(p.exp*smooth((y-.06)/.43)+p.cont*(y-.5))-p.knee*y**4)
  const neutral=(1-.84*white), ks=(1-.94*skin)*neutral, kh=(1-.87*originalSkin)*neutral
- let raw=[r,g,b].map((v,i)=>(v-y)*(1+p.des*(1-.5*originalSkin)) + ks*p.sh[i]*shade + kh*p.hv[i]*light)
+ const a=p.policy,food=brownHue*smooth((c-.075)/.25)*smooth((y-.11)/.34)
+ const mask=a?(1-a.neutral*(1-smooth(c/.16)))*(1-.84*a.original*smooth((c-.025)/.17))*(1-a.food*food):1
+ const skinMask=a?1-a.skin*skin:1
+ let raw=a?[r,g,b].map((v,i)=>(v-y)*(1+p.des*(1-.5*originalSkin)*(1-a.original)) + mask*skinMask*(ks*p.sh[i]*shade + kh*p.hv[i]*light))
+   :[r,g,b].map((v,i)=>(v-y)*(1+p.des*(1-.5*originalSkin)) + ks*p.sh[i]*shade + kh*p.hv[i]*light)
  let f=1
  for(const x of raw)if(x<0)f=Math.min(f,y2/(-x));else if(x>0)f=Math.min(f,(1-y2)/x)
  return raw.map(v=>clip(y2+v*f))
@@ -184,10 +220,11 @@ function showReference(look){
  show('#ar-vref',c)
 }
 function dispatch(rebuild=false){
+ refreshControls();boldBtn.disabled=true;
  if(rebuild){looks=[];selector.replaceChildren();$('#ar-picker').hidden=true}
 
  const gen=++token; cubeBtn.disabled=true;pngBtn.disabled=true;note.textContent=w.why
- if(!refs.length||loading){grade=null;table=null;status.textContent=loading?w.working:w.wait;return}
+ if(!refs.length||loading){grade=null;table=null;$('#ar-variants').hidden=true;$('#ar-analysis').hidden=true;status.textContent=loading?w.working:w.wait;return}
  status.textContent=w.working
  setTimeout(()=>{if(gen!==token)return
   try{
@@ -196,7 +233,7 @@ function dispatch(rebuild=false){
     const sets=shared?[refs]:refs.map(r=>[r])
     const next=sets.map((set,i)=>{
      const images=set.map(r=>r.c),p=describe(images)
-     return {images,grade:p,table:build(p),name:shared?w.all:w.look(num(i+1))+' · '+set[0].name}
+     return {images,grade:p,name:shared?w.all:w.look(num(i+1))+' · '+set[0].name}
     })
     looks=next
     selector.replaceChildren(...looks.map((look,i)=>new Option(look.name,String(i))))
@@ -204,14 +241,15 @@ function dispatch(rebuild=false){
    }
    active=Math.min(active,looks.length-1)
    selector.value=String(active)
-   const look=looks[active]; grade=look.grade;table=look.table;showReference(look)
-   cubeBtn.disabled=false
+   const look=looks[active]; grade=look.grade;table=build(adapt(grade));showReference(look)
+   cubeBtn.disabled=false;boldBtn.disabled=false;$('#ar-variants').hidden=false
    const z=src?render(scaled(src,880),table):null
    show('#ar-vbefore',src?scaled(src,880):null);show('#ar-vafter',z?.c)
    status.textContent=label(grade);app.dataset.referenceSegments=String(grade.segments)
+   $('#ar-analysis').hidden=false;$('#ar-analysis').textContent=u.analysis+': '+label(grade)+' · '+u.sections+': '+num(grade.segments)
    note.textContent=(grade.lowConfidence?w.dim:z?(z.shadow>.10?w.shadow:z.light>.10?w.wash:z.mean<1.6?w.low:w.close):w.safe)+' '+w.why
    if(z){pngBtn.disabled=false;app.dataset.previewDelta=z.mean.toFixed(5)}
-  }catch{grade=null;table=null;status.textContent=w.failed}
+  }catch{grade=null;table=null;cubeBtn.disabled=true;pngBtn.disabled=true;$('#ar-variants').hidden=true;status.textContent=w.failed}
  },0)
 }
 async function decode(f){
@@ -238,6 +276,17 @@ refInput.onchange=async e=>{
  syncRefs();dispatch(Boolean(next.length))
 }
 group.onchange=()=>{active=0;dispatch(true)}
+app.querySelectorAll('input[name="ar-genre"]').forEach(el=>{el.onchange=()=>{
+ if(!el.checked)return
+ profile=el.value;bold=false;$('#ar-genre-hint').textContent=profile==='auto'?u.hint:u.profiles[profileIds.indexOf(profile)];dispatch()
+}})
+boldBtn.onclick=()=>{if(!table)return;bold=!bold;dispatch()}
+for(const el of [intensity,balance]){
+ el.oninput=refreshControls;el.onchange=()=>dispatch()
+}
+protect.onchange=()=>dispatch()
+$('#ar-pro-reset').onclick=()=>{intensity.value='100';balance.value='0';protect.value='default';bold=false;dispatch()}
+
 selector.onchange=()=>{active=Number(selector.value);dispatch()}
 $('#ar-src').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=++st;src=null;show('#ar-vbefore',null);show('#ar-vafter',null);pngBtn.disabled=true
  try{const c=await decode(f);if(m!==st)return;src=c;show('#ar-vbefore',scaled(src,880));dispatch()}catch{if(m===st)status.textContent=w.bad}finally{e.target.value=''}}
@@ -245,7 +294,7 @@ $('#ar-reset').onclick=()=>{++rt;refs=[];loading=false;refInput.disabled=false;a
 $('#ar-demo').onclick=async()=>{const m=++st;try{const blob=await fetch(window.AUTO_DEMO).then(r=>r.blob());const c=await decode(blob);if(m!==st)return;src=c;show('#ar-vbefore',scaled(src,880));dispatch()}catch{if(m===st)status.textContent=w.bad}}
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),20000)}
 function lutId(a){let h=2166136261;for(let i=0;i<a.length;i++){h^=Math.round(a[i]*1000000);h=Math.imul(h,16777619)}return (h>>>0).toString(16).padStart(8,'0')}
-cubeBtn.onclick=()=>{if(!table||!grade)return;const id='22-Ref-'+bins[grade.dominant]+'-'+lutId(table)+'-709-G24',rows=['TITLE "'+id+'"','LUT_3D_SIZE 33','DOMAIN_MIN 0 0 0','DOMAIN_MAX 1 1 1']
+cubeBtn.onclick=()=>{if(!table||!grade)return;const id='22-Ref-'+(profile==='auto'?'':profile+'-')+(bold?'bold-':'')+bins[grade.dominant]+'-'+lutId(table)+'-709-G24',rows=['TITLE "'+id+'"','LUT_3D_SIZE 33','DOMAIN_MIN 0 0 0','DOMAIN_MAX 1 1 1']
  for(let i=0;i<table.length;i+=3)rows.push(table[i].toFixed(8)+' '+table[i+1].toFixed(8)+' '+table[i+2].toFixed(8))
  download(new Blob([rows.join('\n')+'\n'],{type:'text/plain'}),id+'.cube')
 }

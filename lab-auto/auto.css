@@ -3,7 +3,6 @@ html{box-sizing:border-box;font-family:system-ui,-apple-system,Arial,sans-serif;
 body{margin:0}
 button,select{font:inherit}
 button:not(:disabled){cursor:pointer}
-a{text-underline-offset:.18em}
 #auto-reference[hidden],#auto-reference [hidden],#root[hidden]{display:none!important}
 #auto-reference{min-height:100dvh;background:radial-gradient(ellipse at 9% 0%,#d7e3f7 0%,transparent 55%),linear-gradient(145deg,#f9fbfe,#e5ebf3);color:#182b45;display:block;font:inherit}
 #auto-reference .ar-top{background:#f8fbffeb;color:#172e50;display:flex;justify-content:space-between;align-items:center;padding:12px clamp(12px,4vw,48px);gap:10px;height:auto;min-height:50px;border-bottom:1px solid #becce0}
@@ -36,3 +35,23 @@ a{text-underline-offset:.18em}
 #ar-picker{margin:12px 0}
 #ar-picker label{display:block;margin-bottom:4px}
 #ar-picker select{min-height:44px;padding:4px 10px;max-width:100%;width:min(100%,510px);background:#fff;color:#182b45;border:1px solid #9aafca;border-radius:9px}
+.ar-genre,.ar-pro{min-width:0;margin:12px 0;padding:12px 14px;background:#ffffffa8;border:1px solid #becce0;border-radius:12px}
+.ar-genre legend,.ar-pro summary{font-weight:730;color:#203b60}
+.ar-genres{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.ar-choice{position:relative;display:inline-flex;cursor:pointer}
+#auto-reference .ar-choice input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.ar-choice span{display:inline-flex;align-items:center;min-height:44px;padding:5px 12px;border:1px solid #adc0d9;border-radius:9px;background:#fff;color:#203b60}
+.ar-choice input:checked+span{background:#245590;color:#fff;border-color:#245590}
+.ar-choice input:focus-visible+span{outline:2px solid #245590;outline-offset:3px}
+#auto-reference .ar-choice:focus-within{outline:0}
+.ar-pro summary{cursor:pointer;min-height:36px;padding:5px 0}
+.ar-pro-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ar-pro-controls label{display:grid;align-content:start;gap:3px;font-size:.9rem}
+.ar-pro-controls output{font-variant-numeric:tabular-nums}
+.ar-pro-controls select{width:100%;font:inherit;min-height:44px;background:white;color:#203b60;border:1px solid #adc0d9;border-radius:8px}
+.ar-pro-controls input[type=range]{width:100%;margin:0;accent-color:#245590}
+#ar-balance{direction:ltr}
+.ar-ends{font-size:.77rem;display:flex;justify-content:space-between;direction:ltr}
+#ar-variants{margin:8px 0 16px}
+#ar-analysis{font-size:.86rem}
+@media(max-width:620px){.ar-pro-controls{grid-template-columns:1fr}}
