@@ -1,3 +1,16 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>22 Team — Look Studio 3.8 Beta</title>  <script type="module" crossorigin src="./assets/index-sdLW2ct3.js"></script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>22 Look Studio 3.8</title>  <script type="module" crossorigin src="./assets/index-sdLW2ct3.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-D0obTFIt.css">
-</head><body style="margin:0;background:#101318"><div id="root"></div></body></html>
+<style>
+#look-latest-bar{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-height:54px;padding:7px clamp(12px,4vw,36px);background:#192331;color:#e5edf7;border-bottom:1px solid #384b63;font:600 13px/1.35 system-ui,sans-serif}
+#look-latest-bar .look-links{display:flex;gap:8px;flex-wrap:wrap}
+#look-latest-bar a{box-sizing:border-box;display:inline-flex;align-items:center;min-height:42px;padding:5px 13px;border:1px solid #789ecc;border-radius:8px;color:#e5edf7;text-decoration:none}
+#look-latest-bar #open-auto-lab{background:#d7e6fb;color:#142a45}
+#look-latest-bar a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+</style></head><body style="margin:0;background:#101318"><nav id="look-latest-bar" dir="ltr"><bdi>22 LOOK STUDIO · 3.8</bdi><div class="look-links"><a id="open-auto-lab" href="./lab-4.2-reference/auto/">Build a look from a reference</a><a id="switch-version" href="./lab-4.2-reference/">Latest 4.2.1</a></div></nav>
+<script>
+(()=>{const l=new URLSearchParams(location.search).get('lang'),bar=document.getElementById('look-latest-bar'),link=document.getElementById('open-auto-lab'),other=document.getElementById('switch-version'),labels={fa:['ساخت لوک خودکار از رفرنس','نسخهٔ جدید ۴.۲.۱','نسخهٔ کلاسیک ۳.۸'],en:['Build a look from a reference','Latest 4.2.1','Classic 3.8'],ar:['إنشاء لوك تلقائي من مرجع','أحدث إصدار ٤.٢.١','الإصدار الكلاسيكي ٣.٨']};
+function set(code){const key=Object.hasOwn(labels,code)?code:'en';bar.lang=key;bar.dir=key==='en'?'ltr':'rtl';link.textContent=labels[key][0];link.href='./lab-4.2-reference/auto/?lang='+key+'&from=classic';other.textContent=labels[key][1];other.href='./lab-4.2-reference/?lang='+key}
+set(l||document.documentElement.lang);
+new MutationObserver(()=>set(document.documentElement.lang)).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script><div id="root"></div></body></html>
